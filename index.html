@@ -242,6 +242,8 @@ function renderCart(){
  </div>`).join("");
  }
  const sum=cart.reduce((s,p)=>s+p.price*p.qty,0);
+ document.getElementById("orderTotal").textContent =
+"المجموع: " + sum.toLocaleString("en-US") + " دج";
  document.getElementById("total").textContent="المجموع: "+sum.toLocaleString("en-US")+" دج";
 }
 
