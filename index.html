@@ -247,6 +247,31 @@ function renderCart(){
 
 renderProducts();
 renderCart();
+ 
+document.getElementById("orderForm").addEventListener("submit", function(e) {
+ e.preventDefault();
+
+ if (cart.length === 0) {
+  alert("السلة فارغة! أضف منتجاً أولاً.");
+  return;
+ }
+
+ const name = document.getElementById("customerName").value;
+ const phone = document.getElementById("customerPhone").value;
+ const wilaya = document.getElementById("wilaya").value;
+ const address = document.getElementById("address").value;
+
+ const sum = cart.reduce((s,p) => s + p.price*p.qty, 0);
+
+ document.getElementById("orderTotal").textContent =
+ "المجموع: " + sum.toLocaleString("en-US") + " دج";
+
+ alert("تم إدخال معلومات الطلب بنجاح يا " + name +
+ "\nالولاية: " + wilaya +
+ "\nالمجموع: " + sum.toLocaleString("en-US") + " دج" +
+ "\n\nهذه تجربة فقط، لم يتم إرسال الطلب بعد.");
+});
+
 </script>
 </body>
 </html>
