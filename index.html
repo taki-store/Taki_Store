@@ -250,29 +250,68 @@ function renderCart(){
 renderProducts();
 renderCart();
  
-document.getElementById("orderForm").addEventListener("submit", function(e) {
- e.preventDefault();
 
- if (cart.length === 0) {
-  alert("السلة فارغة! أضف منتجاً أولاً.");
-  return;
- }
+const SUPABASE_URL = "https://eauxuwbxljjenbvbhxdu.supabase.co";
+const SUPABASE_KEY = "ضع هنا Publishable Key الذي نسخته";
 
- const name = document.getElementById("customerName").value;
- const phone = document.getElementById("customerPhone").value;
- const wilaya = document.getElementById("wilaya").value;
- const address = document.getElementById("address").value;
+document.getElementById("orderForm").addEventListener("submit", async function(e) {
+  e.preventDefault();
 
- const sum = cart.reduce((s,p) => s + p.price*p.qty, 0);
+  if (cart.length === 0) {
+    alert("السلة فارغة! أضف منتجاً أولاً.");
+    return;
+  }
 
- document.getElementById("orderTotal").textContent =
- "المجموع: " + sum.toLocaleString("en-US") + " دج";
+  const name = document.getElementById("customerName").value.trim();
+  const phone = document.getElementById("customerPhone").value.trim();
+  const wilaya = document.getElementById("wilaya").value;
+  const address = document.getElementById("address").value.trim();
 
- alert("تم إدخال معلومات الطلب بنجاح يا " + name +
- "\nالولاية: " + wilaya +
- "\nالمجموع: " + sum.toLocaleString("en-US") + " دج" +
- "\n\nهذه تجربة فقط، لم يتم إرسال الطلب بعد.");
+  const sum = cart.reduce((s, p) => s + p.price * p.qty, 0);
+
+  try {
+    const response = await fetch(SUPABASE_URL + "/rest/v1/orders", {
+      method: "POST",
+      headers: {
+        "apikey": SUPABASE_KEY,
+        "Authorization": "Bearer " + SUPABASE_KEY,
+        "Content-Type": "application/json",
+        "Prefer": "return=representation"
+      },
+      body: JSON.stringify({
+        customer_name: name,
+        customer_phone: phone,
+        wilaya: wilaya,
+        address: address,
+        items: cart.map(p => ({
+          id: p.id,
+          name: p.name,
+          price: p.price,
+          quantity: p.qty
+        })),
+        total: sum,
+        status: "new"
+      })
+    });
+
+    if (!response.ok) {
+      const error = await response.text();
+      alert("لم يتم إرسال الطلب: " + error);
+      return;
+    }
+
+    alert("تم استلام طلبك بنجاح! شكراً لثقتك في TAKI STORE.");
+
+    cart = [];
+    saveCart();
+    renderCart();
+    document.getElementById("orderForm").reset();
+
+  } catch (error) {
+    alert("تعذر الاتصال بالخادم. حاول مرة أخرى.");
+  }
 });
+
 
 </script>
 </body>
