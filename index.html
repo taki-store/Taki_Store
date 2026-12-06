@@ -1,0 +1,161 @@
+
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TAKI STORE</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial;background:#f5f5f5;color:#222}
+header{background:#101010;color:#d4af37;padding:20px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px}
+.logo{font-size:25px;font-weight:bold}
+select,button{padding:11px;border-radius:7px;cursor:pointer}
+select{background:#222;color:#d4af37;border:1px solid #d4af37}
+button{background:#d4af37;color:#111;border:0;font-weight:bold}
+.hero{background:linear-gradient(120deg,#000,#292319);color:white;text-align:center;padding:65px 15px}
+.hero h1{color:#d4af37;font-size:35px}
+.container{max-width:1100px;margin:auto;padding:25px 15px}
+h2{text-align:center}
+.search{width:100%;padding:14px;border:1px solid #ccc;border-radius:8px;margin:15px 0}
+.products{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:15px}
+.product{background:white;border-radius:10px;text-align:center;padding:15px;box-shadow:0 2px 8px #ddd}
+.pic{font-size:55px;background:#eee;padding:20px;border-radius:8px}
+.price{color:#a27b16;font-weight:bold}
+.product button{width:100%}
+#cart{background:white;margin-top:25px;padding:18px;border-radius:10px}
+.item{padding:10px;border-bottom:1px solid #ddd}
+footer{background:#101010;color:#d4af37;text-align:center;padding:25px;margin-top:30px}
+</style>
+</head>
+<body>
+
+<header>
+<div class="logo">TAKI STORE</div>
+<select id="lang" onchange="changeLang()">
+<option value="ar">العربية</option>
+<option value="fr">Français</option>
+<option value="en">English</option>
+</select>
+<button onclick="showCart()">🛒 <span id="count">0</span></button>
+</header>
+
+<section class="hero">
+<h1 id="welcome">مرحبا بك في TAKI STORE</h1>
+<p id="intro">اكتشف منتجات مميزة بأسعار رائعة</p>
+<button onclick="document.getElementById('shop').scrollIntoView()">تسوق الآن</button>
+</section>
+
+<main class="container" id="shop">
+<h2 id="title">منتجاتنا</h2>
+<input class="search" id="search" placeholder="ابحث عن منتج..." oninput="render()">
+<div class="products" id="products"></div>
+
+<section id="cart" hidden>
+<h2 id="cartTitle">سلة المشتريات</h2>
+<div id="cartItems"></div>
+<h3><span id="totalText">المجموع:</span> <span id="total">0</span> دج</h3>
+</section>
+</main>
+
+<footer>TAKI STORE © 2026</footer>
+
+<script>
+const data=[
+ {icon:"⌚",price:3500,n:["ساعة أنيقة","Montre élégante","Elegant Watch"]},
+ {icon:"🎧",price:2800,n:["سماعات لاسلكية","Écouteurs sans fil","Wireless Earbuds"]},
+ {icon:"👜",price:4200,n:["حقيبة عصرية","Sac moderne","Modern Bag"]},
+ {icon:"💡",price:1900,n:["مصباح LED","Lampe LED","LED Lamp"]},
+ {icon:"🔌",price:2200,n:["شاحن سريع","Chargeur rapide","Fast Charger"]},
+ {icon:"🕶️",price:2500,n:["نظارات شمسية","Lunettes de soleil","Sunglasses"]}
+];
+
+const words={
+ar:["مرحبا بك في TAKI STORE","اكتشف منتجات مميزة بأسعار رائعة","منتجاتنا","ابحث عن منتج...","أضف إلى السلة","سلة المشتريات","المجموع:"],
+fr:["Bienvenue chez TAKI STORE","Découvrez nos produits","Nos produits","Rechercher un produit...","Ajouter au panier","Mon panier","Total :"],
+en:["Welcome to TAKI STORE","Discover our products","Our Products","Search products...","Add to cart","Shopping Cart","Total:"]
+};
+
+let cart=[];
+let lang="ar";
+
+function changeLang(){
+ lang=document.getElementById("lang").value;
+ document.documentElement.lang=lang;
+ document.documentElement.dir=lang==="ar"?"rtl":"ltr";
+ document.getElementById("welcome").textContent=words[lang][0];
+ document.getElementById("intro").textContent=words[lang][1];
+ document.getElementById("title").textContent=words[lang][2];
+ document.getElementById("search").placeholder=words[lang][3];
+ document.getElementById("cartTitle").textContent=words[lang][5];
+ document.getElementById("totalText").textContent=words[lang][6];
+ render();
+}
+
+function render(){
+ const q=document.getElementById("search").value.toLowerCase();
+ const area=document.getElementById("products");
+ area.innerHTML="";
+ data.forEach((p,i)=>{
+  const name=p.n[["ar","fr","en"].indexOf(lang)];
+  if(!name.toLowerCase().includes(q))return;
+  const card=document.createElement("div");
+  card.className="product";
+  const pic=document.createElement("div");
+  pic.className="pic";
+  pic.textContent=p.icon;
+  const h=document.createElement("h3");
+  h.textContent=name;
+  const price=document.createElement("p");
+  price.className="price";
+  price.textContent=p.price.toLocaleString()+" DZD";
+  const btn=document.createElement("button");
+  btn.textContent=words[lang][4];
+  btn.onclick=()=>add(i);
+  card.append(pic,h,price,btn);
+  area.appendChild(card);
+ });
+}
+
+function add(i){
+ cart.push(data[i]);
+ document.getElementById("count").textContent=cart.length;
+ renderCart();
+}
+
+function showCart(){
+ const section=document.getElementById("cart");
+ section.hidden=false;
+ section.scrollIntoView({behavior:"smooth"});
+ renderCart();
+}
+
+function renderCart(){
+ const area=document.getElementById("cartItems");
+ area.innerHTML="";
+ let total=0;
+ if(cart.length===0){
+  area.textContent=lang==="ar"?"السلة فارغة":lang==="fr"?"Votre panier est vide":"Your cart is empty";
+ }
+ cart.forEach((p,i)=>{
+  total+=p.price;
+  const row=document.createElement("div");
+  row.className="item";
+  row.textContent=p.n[["ar","fr","en"].indexOf(lang)]+" - "+p.price+" DZD ";
+  const remove=document.createElement("button");
+  remove.textContent="✕";
+  remove.onclick=()=>{
+   cart.splice(i,1);
+   document.getElementById("count").textContent=cart.length;
+   renderCart();
+  };
+  row.appendChild(remove);
+  area.appendChild(row);
+ });
+ document.getElementById("total").textContent=total.toLocaleString();
+}
+
+render();
+</script>
+</body>
+</html>
