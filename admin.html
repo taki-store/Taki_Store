@@ -1,0 +1,76 @@
+
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TAKI STORE | Admin</title>
+<style>
+body{margin:0;background:#101010;color:#fff;font-family:Arial;padding:20px}
+header{color:#d4af37;text-align:center;font-size:25px;font-weight:bold;margin:25px}
+.card{background:#202020;padding:18px;border-radius:12px;margin:15px 0}
+input{width:100%;box-sizing:border-box;padding:13px;margin:8px 0;border-radius:7px;border:1px solid #555;background:#292929;color:white}
+button{background:#d4af37;color:#111;border:0;padding:12px 18px;border-radius:7px;font-weight:bold;cursor:pointer}
+.order{border:1px solid #444;padding:14px;border-radius:10px;margin:12px 0}
+small{color:#bbb}
+</style>
+</head>
+<body>
+<header>TAKI STORE<br><small>ADMIN PANEL</small></header>
+
+<div class="card" id="login">
+<h3>دخول المدير</h3>
+<input id="email" type="email" placeholder="البريد الإلكتروني">
+<input id="password" type="password" placeholder="كلمة المرور">
+<button onclick="login()">دخول</button>
+<p id="message"></p>
+</div>
+
+<div class="card" id="dashboard" hidden>
+<h3>إدارة الطلبات</h3>
+<button onclick="loadOrders()">تحديث الطلبات</button>
+<div id="orders"></div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+const URL = "https://eauxuwbxljjenbvbhxdu.supabase.co";
+const KEY = "sb_publishable_y7RJv6l82UciFTc2j4PUDQ_-msta842";
+const db = supabase.createClient(URL, KEY);
+
+async function login(){
+ const {error}=await db.auth.signInWithPassword({
+  email:document.getElementById("email").value,
+  password:document.getElementById("password").value
+ });
+ if(error){
+  document.getElementById("message").textContent=error.message;
+  return;
+ }
+ document.getElementById("login").hidden=true;
+ document.getElementById("dashboard").hidden=false;
+ loadOrders();
+}
+
+async function loadOrders(){
+ const area=document.getElementById("orders");
+ area.textContent="جاري تحميل الطلبات...";
+ const {data,error}=await db.from("orders").select("*").order("created_at",{ascending:false});
+ if(error){area.textContent="خطأ: "+error.message;return;}
+ area.innerHTML="";
+ data.forEach(o=>{
+  const item=document.createElement("div");
+  item.className="order";
+  const title=document.createElement("h3");
+  title.textContent="طلب رقم "+o.id;
+  const details=document.createElement("p");
+  details.textContent="الزبون: "+o.customer_name+" | الهاتف: "+o.customer_phone+" | الولاية: "+o.wilaya+" | العنوان: "+o.address+" | المجموع: "+o.total+" دج";
+  const status=document.createElement("p");
+  status.textContent="الحالة: "+o.status;
+  item.append(title,details,status);
+  area.appendChild(item);
+ });
+}
+</script>
+</body>
+</html>
