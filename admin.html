@@ -67,10 +67,45 @@ async function loadOrders(){
   details.textContent="الزبون: "+o.customer_name+" | الهاتف: "+o.customer_phone+" | الولاية: "+o.wilaya+" | العنوان: "+o.address+" | المجموع: "+o.total+" دج";
   const status=document.createElement("p");
   status.textContent="الحالة: "+o.status;
-  item.append(title,details,status);
+  const select=document.createElement("select");
+select.id="status-"+o.id;
+
+[
+ ["new","جديد"],
+ ["processing","قيد المعالجة"],
+ ["shipped","تم الشحن"],
+ ["delivered","تم التسليم"],
+ ["cancelled","ملغي"]
+].forEach(s=>{
+ const option=document.createElement("option");
+ option.value=s[0];
+ option.textContent=s[1];
+ if(o.status===s[0]) option.selected=true;
+ select.appendChild(option);
+});
+
+const save=document.createElement("button");
+save.textContent="حفظ الحالة";
+save.onclick=()=>updateStatus(o.id,select.value);
+
+item.append(title,details,status,select,save);
   area.appendChild(item);
  });
 }
+async function updateStatus(id,newStatus){
+  const {error}=await db
+    .from("orders")
+    .update({status:newStatus})
+    .eq("id",id);
+
+  if(error){
+    alert("خطأ: "+error.message);
+    return;
+  }
+
+  alert("تم تحديث حالة الطلب بنجاح");
+  loadOrders();
+} 
 </script>
 </body>
 </html>
