@@ -76,7 +76,30 @@ small{color:#bbb}
 <button onclick="loadOrders()">تحديث الطلبات</button>
 <div id="orders"></div>
 </div>
+ <div class="product-manager" id="productPanel" hidden>
+<div class="product-manager">
+  <h3>✦ إدارة المنتجات</h3>
 
+  <h4>إضافة منتج جديد</h4>
+
+  <input id="productName" placeholder="اسم المنتج">
+
+  <input id="productPrice" type="number" placeholder="السعر بالدينار">
+
+  <textarea id="productDescription" placeholder="وصف المنتج"></textarea>
+
+  <div class="upload-box">
+    <p>📷 اختر صورة المنتج</p>
+    <input id="productImage" type="file" accept="image/*">
+  </div>
+
+  <button onclick="addProduct()">＋ إضافة المنتج</button>
+
+  <p id="productMessage"></p>
+
+  <h3>قائمة المنتجات</h3>
+  <div id="products"></div>
+</div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
 const SUPABASE_URL = "https://eauxuwbxljjenbvbhxdu.supabase.co";
@@ -93,8 +116,10 @@ async function adminLogin(){
   return;
  }
  document.getElementById("login").hidden=true;
- document.getElementById("dashboard").hidden=false;
- loadOrders();
+document.getElementById("dashboard").hidden=false;
+document.getElementById("productPanel").hidden=false;
+loadOrders();
+loadProducts();
 }
 
 async function loadOrders(){
@@ -150,6 +175,134 @@ async function updateStatus(id,newStatus){
 
   alert("تم تحديث حالة الطلب بنجاح");
   loadOrders();
+} 
+ async function addProduct(){
+  const name = document.getElementById("productName").value.trim();
+  const price = Number(document.getElementById("productPrice").value);
+  const description = document.getElementById("productDescription").value.trim();
+  const file = document.getElementById("productImage").files[0];
+  const message = document.getElementById("productMessage");
+
+  if(!name || price <= 0 || !file){
+    message.textContent = "أدخل الاسم والسعر واختر صورة";
+    return;
+  }
+
+  message.textContent = "جاري حفظ المنتج...";
+
+  const fileName = Date.now() + "-" + file.name.replace(/[^a-zA-Z0-9._-]/g,"_");
+
+  const {error: uploadError} = await db.storage
+    .from("product-images")
+    .upload(fileName,file);
+
+  if(uploadError){
+    message.textContent = "خطأ في رفع الصورة: " + uploadError.message;
+    return;
+  }
+
+  const {data:urlData} = db.storage
+    .from("product-images")
+    .getPublicUrl(fileName);
+
+  const {error} = await db.from("products").insert({
+    name,
+    price,
+    description,
+    image_url: urlData.publicUrl,
+    active: true
+  });
+
+  if(error){
+    message.textContent = "خطأ: " + error.message;
+    return;
+  }
+
+  message.textContent = "تمت إضافة المنتج بنجاح";
+  document.getElementById("productName").value = "";
+  document.getElementById("productPrice").value = "";
+  document.getElementById("productDescription").value = "";
+  document.getElementById("productImage").value = "";
+}
+async function loadProducts(){
+  const area = document.getElementById("products");
+  area.textContent = "جاري تحميل المنتجات...";
+
+  const {data,error} = await db
+    .from("products")
+    .select("*")
+    .order("created_at",{ascending:false});
+
+  if(error){
+    area.textContent = "خطأ: " + error.message;
+    return;
+  }
+
+  area.innerHTML = "";
+
+  data.forEach(p=>{
+    const card = document.createElement("div");
+    card.className = "order";
+
+    const name = document.createElement("h3");
+    name.textContent = p.name;
+
+    const price = document.createElement("p");
+    price.textContent = Number(p.price).toLocaleString("fr-DZ") + " دج";
+
+    const img = document.createElement("img");
+    img.src = p.image_url;
+    img.style.width = "120px";
+    img.style.borderRadius = "10px";
+
+    const edit = document.createElement("button");
+    edit.textContent = "تعديل";
+    edit.onclick = ()=>editProduct(p);
+
+    const del = document.createElement("button");
+    del.textContent = "حذف";
+    del.style.marginTop = "8px";
+    del.onclick = ()=>deleteProduct(p.id);
+
+    card.append(name,price,img,edit,del);
+    area.appendChild(card);
+  });
+}
+
+async function editProduct(p){
+  const name = prompt("اسم المنتج:",p.name);
+  if(name === null) return;
+
+  const price = prompt("السعر:",p.price);
+  if(price === null) return;
+
+  const {error} = await db.from("products")
+    .update({name:name.trim(),price:Number(price)})
+    .eq("id",p.id);
+
+  if(error){
+    alert(error.message);
+    return;
+  }
+
+  alert("تم تعديل المنتج");
+  loadProducts();
+}
+
+async function deleteProduct(id){
+  if(!confirm("هل تريد حذف هذا المنتج؟")) return;
+
+  const {error} = await db.from("products")
+    .delete()
+    .eq("id",id);
+
+  if(error){
+    alert(error.message);
+    return;
+  }
+
+  alert("تم حذف المنتج");
+  loadProducts();
 } 
 </script>
 </body>
