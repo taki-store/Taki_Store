@@ -38,7 +38,7 @@ const URL = "https://eauxuwbxljjenbvbhxdu.supabase.co";
 const KEY = "sb_publishable_y7RJv6l82UciFTc2j4PUDQ_-msta842";
 const db = supabase.createClient(URL, KEY);
 
-async function login(){
+async function adminLogin(){
  const {error}=await db.auth.signInWithPassword({
   email:document.getElementById("email").value,
   password:document.getElementById("password").value
