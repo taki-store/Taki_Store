@@ -34,9 +34,9 @@ small{color:#bbb}
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
-const URL = "https://eauxuwbxljjenbvbhxdu.supabase.co";
+const SUPABASE_URL = "https://eauxuwbxljjenbvbhxdu.supabase.co";
 const KEY = "sb_publishable_y7RJv6l82UciFTc2j4PUDQ_-msta842";
-const db = supabase.createClient(URL, KEY);
+const db = supabase.createClient(SUPABASE_URL, KEY);
 
 async function adminLogin(){
  const {error}=await db.auth.signInWithPassword({
