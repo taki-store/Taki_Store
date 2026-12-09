@@ -219,6 +219,7 @@ async function updateStatus(id,newStatus){
   }
 
   message.textContent = "تمت إضافة المنتج بنجاح";
+  loadProducts();
   document.getElementById("productName").value = "";
   document.getElementById("productPrice").value = "";
   document.getElementById("productDescription").value = "";
